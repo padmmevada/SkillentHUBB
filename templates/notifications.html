@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillentHub - Notifications</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="{{ url_for('post.feed') }}">SkillentHub</a>
+        <nav class="nav">
+          <a href="{{ url_for('post.feed') }}">Feed</a>
+          <a href="{{ url_for('search.search') }}">Search</a>
+          <a href="{{ url_for('connection.connections_page') }}">Connections</a>
+          <a href="{{ url_for('notification.notifications_page') }}" class="active">Notifications</a>
+          <a href="{{ url_for('profile.my_profile') }}">Profile</a>
+          <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="card">
+        <h2>Notifications</h2>
+
+        {% for n in notifications %}
+          <div class="row">
+            <div>
+              <div>{{ n.message }}</div>
+              <div class="muted small">{{ n.created_at.strftime("%Y-%m-%d %H:%M") }}</div>
+            </div>
+            {% if n.post_id %}
+              <a class="btn" href="{{ url_for('post.feed') }}">View</a>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="muted">No notifications yet.</p>
+        {% endfor %}
+      </div>
+    </main>
+  </body>
+</html>
+

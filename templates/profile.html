@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillentHub - Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="{{ url_for('post.feed') }}">SkillentHub</a>
+        <nav class="nav">
+          <a href="{{ url_for('post.feed') }}">Feed</a>
+          <a href="{{ url_for('search.search') }}">Search</a>
+          <a href="{{ url_for('connection.connections_page') }}">Connections</a>
+          <a href="{{ url_for('notification.notifications_page') }}">
+            Notifications <span id="notifBadge" class="badge hidden">0</span>
+          </a>
+          <a href="{{ url_for('profile.my_profile') }}" class="active">Profile</a>
+          <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="card profile-card">
+        <div class="profile-top">
+          <div class="avatar">
+            {% if profile_user.profile_picture %}
+              <img src="{{ url_for('static', filename=profile_user.profile_picture) }}" alt="Profile picture" />
+            {% else %}
+              <div class="avatar-placeholder">{{ profile_user.name[:1].upper() }}</div>
+            {% endif %}
+          </div>
+          <div class="profile-meta">
+            <h2>{{ profile_user.name }}</h2>
+            <div class="muted">{{ profile_user.headline or "No headline yet" }}</div>
+            <p>{{ profile_user.bio or "No bio yet" }}</p>
+          </div>
+
+          {% if not is_own %}
+            <form method="post" action="{{ url_for('connection.send_request', receiver_id=profile_user.id) }}">
+              <button class="btn primary" type="submit">Connect</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if is_own %}
+        <div class="grid">
+          <div class="card">
+            <h3>Edit profile</h3>
+            <form method="post" action="{{ url_for('profile.update_profile') }}" enctype="multipart/form-data" class="form">
+              <label>
+                Name
+                <input type="text" name="name" value="{{ profile_user.name }}" required />
+              </label>
+              <label>
+                Headline (skills/headline)
+                <input type="text" name="headline" value="{{ profile_user.headline or '' }}" />
+              </label>
+              <label>
+                Bio
+                <textarea name="bio" rows="4">{{ profile_user.bio or '' }}</textarea>
+              </label>
+              <label>
+                Profile picture (optional)
+                <input type="file" name="profile_picture" accept="image/*" />
+              </label>
+              <button type="submit" class="btn primary">Save</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Add experience</h3>
+            <form method="post" action="{{ url_for('profile.add_experience') }}" class="form">
+              <label>Title <input type="text" name="title" required /></label>
+              <label>Company <input type="text" name="company" required /></label>
+              <label>Start date <input type="date" name="start_date" required /></label>
+              <label>End date <input type="date" name="end_date" /></label>
+              <label>Description <textarea name="description" rows="3"></textarea></label>
+              <button type="submit" class="btn">Add</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Add education</h3>
+            <form method="post" action="{{ url_for('profile.add_education') }}" class="form">
+              <label>School <input type="text" name="school" required /></label>
+              <label>Degree <input type="text" name="degree" /></label>
+              <label>Field of study <input type="text" name="field_of_study" /></label>
+              <label>Start date <input type="date" name="start_date" required /></label>
+              <label>End date <input type="date" name="end_date" /></label>
+              <label>Description <textarea name="description" rows="3"></textarea></label>
+              <button type="submit" class="btn">Add</button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="grid">
+        <div class="card">
+          <h3>Experience</h3>
+          {% for exp in profile_user.experiences %}
+            <div class="item">
+              <div class="item-title">{{ exp.title }} · {{ exp.company }}</div>
+              <div class="muted small">
+                {{ exp.start_date.strftime("%Y-%m-%d") }}{% if exp.end_date %} → {{ exp.end_date.strftime("%Y-%m-%d") }}{% else %} → Present{% endif %}
+              </div>
+              {% if exp.description %}<div class="small">{{ exp.description }}</div>{% endif %}
+            </div>
+          {% else %}
+            <p class="muted">No experience added yet.</p>
+          {% endfor %}
+        </div>
+
+        <div class="card">
+          <h3>Education</h3>
+          {% for edu in profile_user.educations %}
+            <div class="item">
+              <div class="item-title">{{ edu.school }}</div>
+              <div class="muted small">
+                {{ edu.start_date.strftime("%Y-%m-%d") }}{% if edu.end_date %} → {{ edu.end_date.strftime("%Y-%m-%d") }}{% else %} → Present{% endif %}
+              </div>
+              <div class="small">
+                {% if edu.degree %}{{ edu.degree }}{% endif %}
+                {% if edu.field_of_study %}{% if edu.degree %} · {% endif %}{{ edu.field_of_study }}{% endif %}
+              </div>
+              {% if edu.description %}<div class="small">{{ edu.description }}</div>{% endif %}
+            </div>
+          {% else %}
+            <p class="muted">No education added yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
+

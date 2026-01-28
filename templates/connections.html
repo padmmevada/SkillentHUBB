@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillentHub - Connections</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="{{ url_for('post.feed') }}">SkillentHub</a>
+        <nav class="nav">
+          <a href="{{ url_for('post.feed') }}">Feed</a>
+          <a href="{{ url_for('search.search') }}">Search</a>
+          <a href="{{ url_for('connection.connections_page') }}" class="active">Connections</a>
+          <a href="{{ url_for('notification.notifications_page') }}">
+            Notifications <span id="notifBadge" class="badge hidden">0</span>
+          </a>
+          <a href="{{ url_for('profile.my_profile') }}">Profile</a>
+          <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="grid">
+        <div class="card">
+          <h2>Pending requests</h2>
+          {% for req in pending_received %}
+            <div class="row">
+              <div>
+                <a href="{{ url_for('profile.view_profile', user_id=req.requester.id) }}">{{ req.requester.name }}</a>
+                <div class="muted small">sent {{ req.created_at.strftime("%Y-%m-%d %H:%M") }}</div>
+              </div>
+              <div class="row-actions">
+                <form method="post" action="{{ url_for('connection.accept_request', connection_id=req.id) }}">
+                  <button class="btn primary" type="submit">Accept</button>
+                </form>
+                <form method="post" action="{{ url_for('connection.reject_request', connection_id=req.id) }}">
+                  <button class="btn" type="submit">Reject</button>
+                </form>
+              </div>
+            </div>
+          {% else %}
+            <p class="muted">No pending requests.</p>
+          {% endfor %}
+        </div>
+
+        <div class="card">
+          <h2>Accepted connections</h2>
+          {% for conn in accepted %}
+            {% set other = conn.receiver if conn.requester_id == g.user.id else conn.requester %}
+            <div class="row">
+              <div>
+                <a href="{{ url_for('profile.view_profile', user_id=other.id) }}">{{ other.name }}</a>
+                <div class="muted small">{{ other.headline or "" }}</div>
+              </div>
+              <div class="muted small">accepted</div>
+            </div>
+          {% else %}
+            <p class="muted">No connections yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
+

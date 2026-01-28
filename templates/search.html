@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillentHub - Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="{{ url_for('post.feed') }}">SkillentHub</a>
+        <nav class="nav">
+          <a href="{{ url_for('post.feed') }}">Feed</a>
+          <a href="{{ url_for('search.search') }}" class="active">Search</a>
+          <a href="{{ url_for('connection.connections_page') }}">Connections</a>
+          <a href="{{ url_for('notification.notifications_page') }}">
+            Notifications <span id="notifBadge" class="badge hidden">0</span>
+          </a>
+          <a href="{{ url_for('profile.my_profile') }}">Profile</a>
+          <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="card">
+        <h2>Search users</h2>
+        <form method="get" action="{{ url_for('search.search') }}" class="form inline">
+          <input type="text" name="q" placeholder="Search by name or headline..." value="{{ query }}" />
+          <button class="btn primary" type="submit">Search</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Results</h3>
+        {% if query and not results %}
+          <p class="muted">No users found for "{{ query }}".</p>
+        {% endif %}
+
+        {% for user in results %}
+          <div class="row">
+            <div>
+              <a href="{{ url_for('profile.view_profile', user_id=user.id) }}">{{ user.name }}</a>
+              <div class="muted small">{{ user.headline or "" }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </main>
+  </body>
+</html>
+

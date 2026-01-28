@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillentHub - Feed</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="{{ url_for('post.feed') }}">SkillentHub</a>
+        <nav class="nav">
+          <a href="{{ url_for('post.feed') }}" class="active">Feed</a>
+          <a href="{{ url_for('search.search') }}">Search</a>
+          <a href="{{ url_for('connection.connections_page') }}">Connections</a>
+          <a href="{{ url_for('notification.notifications_page') }}">
+            Notifications <span id="notifBadge" class="badge hidden">0</span>
+          </a>
+          <a href="{{ url_for('profile.my_profile') }}">Profile</a>
+          <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="card">
+        <h2>Create a post</h2>
+        <form method="post" action="{{ url_for('post.create_post') }}" class="form">
+          <label>
+            What's on your mind?
+            <textarea name="content" rows="3" maxlength="2000" required></textarea>
+          </label>
+          <button type="submit" class="btn primary">Post</button>
+        </form>
+      </div>
+
+      <div class="feed">
+        {% for post in posts %}
+          <div class="card post" data-post-id="{{ post.id }}">
+            <div class="post-header">
+              <div>
+                <a class="author" href="{{ url_for('profile.view_profile', user_id=post.author.id) }}">
+                  {{ post.author.name }}
+                </a>
+                <div class="muted small">{{ post.created_at.strftime("%Y-%m-%d %H:%M") }}</div>
+              </div>
+            </div>
+
+            <div class="post-content">{{ post.content }}</div>
+
+            <div class="post-actions">
+              <button
+                class="btn like-btn {% if post.id in liked_post_ids %}liked{% endif %}"
+                data-action="toggle-like"
+                type="button"
+              >
+                {% if post.id in liked_post_ids %}Unlike{% else %}Like{% endif %}
+              </button>
+              <span class="muted">
+                <span class="like-count">{{ like_counts.get(post.id, 0) }}</span> likes ·
+                <span class="comment-count">{{ comment_counts.get(post.id, 0) }}</span> comments
+              </span>
+            </div>
+
+            <div class="comments">
+              <form class="comment-form" data-action="add-comment">
+                <input type="text" name="content" placeholder="Write a comment..." maxlength="500" required />
+                <button type="submit" class="btn">Comment</button>
+              </form>
+              <div class="comment-list"></div>
+            </div>
+          </div>
+        {% else %}
+          <div class="card">
+            <p class="muted">No posts yet. Create the first one!</p>
+          </div>
+        {% endfor %}
+      </div>
+    </main>
+  </body>
+</html>
+
